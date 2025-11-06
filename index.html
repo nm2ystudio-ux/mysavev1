@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ms" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelan Simpanan Aktif & Mampu Jaya — Pro (Single File)</title>
+<meta name="description" content="Aplikasi simpanan fleksibel untuk semua peringkat dengan kawalan kecemasan, jadual bayar balik, indikator tahap, dan multi-tabung.">
+<style>
+:root{
+--bg:#0e1116; --card:#151a22; --ink:#e6edf3; --muted:#9aa4b2; --line:#232b36;
+--brand:#4c8bf5; --accent:#22c55e; --warn:#f59e0b; --bad:#ef4444; --chip:#1f2630;
+--ring:#2a3341; --ringok:#22c55e; --ringmid:#f59e0b; --ringbad:#ef4444;
+--focus:#93c5fd; --shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+[data-theme="light"]{
+--bg:#f5f7fb; --card:#ffffff; --ink:#0b1324; --muted:#6b7280; --line:#e7ecf4;
+--brand:#2563eb; --accent:#16a34a; --warn:#d97706; --bad:#dc2626; --chip:#f2f6ff;
+--ring:#e9eef6; --ringok:#16a34a; --ringmid:#d97706; --ringbad:#dc2626;
+--focus:#2563eb; --shadow: 0 10px 30px rgba(3,7,18,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+header .bar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;max-width:1100px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand),#7aa7ff);box-shadow:var(--shadow)}
+.brand h1{font-size:16px;margin:0}
+.brand small{display:block;color:var(--muted);font-weight:500}
+.container{max-width:1100px;margin:auto;padding:18px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:880px){.grid{grid-template-columns:320px 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.card .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card .bd{padding:16px}
+.row{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.row.two{grid-template-columns:1fr 1fr}.row.three{grid-template-columns:1fr 1fr 1fr}}
+label{font-weight:600;font-size:12px;color:var(--muted)}
+input[type="text"],input[type="number"],input[type="date"],select,textarea{
+width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;outline:none
+}
+textarea{min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px color-mix(in oklab,var(--focus) 20%, transparent)}
+.btn{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff;border-color:transparent}
+.btn.good{background:var(--accent);color:#fff;border-color:transparent}
+.btn.warn{background:var(--warn);color:#fff;border-color:transparent}
+.btn.bad{background:var(--bad);color:#fff;border-color:transparent}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:640px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--chip)}
+.kpi b{display:block;font-size:18px;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);background:var(--chip);border-radius:999px;font-size:12px}
+.badge.dot::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.badge.ok::before{background:var(--accent)} .badge.mid::before{background:var(--warn)} .badge.bad::before{background:var(--bad)}
+.list{display:grid;gap:12px}
+.jar{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px}
+.jar .meta small{color:var(--muted)}
+.jar .meta h4{margin:0;font-size:14px}
+.jar .act{display:flex;gap:6px}
+hr.sep{border:0;border-top:1px dashed var(--line);margin:16px 0}
+.help{color:var(--muted);font-size:12px}
+footer{padding:14px;color:var(--muted);text-align:center}
+.alert{padding:10px 12px;border-radius:10px;background:color-mix(in oklab,var(--bad) 12%, transparent);border:1px solid color-mix(in oklab,var(--bad) 25%, var(--line))}
+.toast{position:fixed;right:14px;bottom:14px;display:grid;gap:8px;z-index:50}
+.toast .t{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+.progress{width:64px;height:64px;display:grid;place-items:center}
+.progress svg{transform:rotate(-90deg)}
+.progress .pct{position:absolute;font-size:12px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.empty{padding:12px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--muted)}
+.switch{display:inline-flex;gap:8px;align-items:center}
+.switch input{appearance:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;outline:none;cursor:pointer}
+.switch input:checked{background:color-mix(in oklab,var(--brand) 60%, var(--line))}
+.switch input:before{content:"";position:absolute;inset:3px;aspect-ratio:1/1;border-radius:50%;background:#fff;transition:transform .18s}
+.switch input:checked:before{transform:translateX(18px)}
+.small{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="bar">
+<div class="brand">
+<div class="logo" aria-hidden="true"></div>
+<div>
+<h1>Pelan Simpanan Aktif & Mampu Jaya</h1>
+<small>Multi-Tabung · Disiplin Kecemasan · Indikator Tahap</small>
+</div>
+</div>
+<div class="tools">
+<label class="switch small" title="Tukar tema">
+<span>Tema</span><input id="themeTgl" type="checkbox">
+</label>
+<button class="btn" id="exportBtn" title="Muat turun data (JSON)">Eksport</button>
+<label class="btn ghost" for="importFile" title="Import data (JSON)">Import</label>
+<input id="importFile" type="file" accept="application/json" hidden>
+<button class="btn bad" id="resetBtn" title="Padam semua data">Reset</button>
+</div>
+</div>
+</header>
+
+<main class="container grid">
+<!-- Left: Config & Actions -->
+<section class="card">
+<div class="hd"><strong>Konfigurasi & Cipta Tabung</strong><span class="help">Tetapkan peringkat & sasaran</span></div>
+<div class="bd">
+<div class="row two">
+<div>
+<label for="level">Peringkat Pengguna</label>
+<select id="level">
+<option value="Pelajar">Pelajar (RM10–RM50/bulan)</option>
+<option value="Bekerja" selected>Bekerja (10–20% gaji)</option>
+<option value="Berkeluarga">Berkeluarga (15–30% gaji)</option>
+<option value="Pesara">Pesara (5–10% pendapatan pasif)</option>
+</select>
+</div>
+<div>
+<label for="income">Anggaran Pendapatan Bulanan (opsyenal)</label>
+<input id="income" type="number" min="0" step="1" placeholder="cth: 8000">
+</div>
+</div>
+
+<hr class="sep">
+
+<div class="row two">
+<div>
+<label for="goalName">Nama Tabung</label>
+<input id="goalName" type="text" placeholder="cth: Tabung Pendidikan Anak">
+</div>
+<div>
+<label for="goalTarget">Sasaran Jumlah (RM)</label>
+<input id="goalTarget" type="number" min="1" step="1" placeholder="cth: 12000">
+</div>
+</div>
+
+<div class="row three">
+<div>
+<label for="goalMonths">Tempoh (bulan)</label>
+<input id="goalMonths" type="number" min="1" step="1" placeholder="cth: 12">
+</div>
+<div>
+<label for="startDate">Tarikh Mula</label>
+<input id="startDate" type="date">
+</div>
+<div>
+<label for="autoMonthly">Saranan/Bulanan (RM)</label>
+<input id="autoMonthly" type="number" min="1" step="1" placeholder="auto-kira" title="Diisi automatik = Sasaran/Tempoh; boleh ubah manual">
+</div>
+</div>
+
+<div class="row three">
+<div>
+<label for="lockDays">Auto-Lock (hari)</label>
+<input id="lockDays" type="number" min="0" step="1" value="30" title="Tempoh minimum selepas deposit sebelum boleh keluar">
+</div>
+<div>
+<label for="lockPct">% Wang Terkunci</label>
+<input id="lockPct" type="number" min="0" max="100" step="1" value="10" title="Peratus dana sentiasa dikunci (anti sentuh)">
+</div>
+<div>
+<label for="autoRepayPct">Auto Bayar Balik (% tambahan)</label>
+<input id="autoRepayPct" type="number" min="0" max="50" step="1" value="15" title="% tambahan pada simpanan bulanan sehingga hutang kecemasan habis">
+</div>
+</div>
+
+<div class="tools" style="margin-top:8px">
+<button class="btn primary" id="createJar">Cipta Tabung</button>
+<button class="btn" id="recalc">Kira Bulanan</button>
+<span class="help" id="calcHint">Petua: Bulanan ≈ Sasaran / Tempoh. Peringkat mempengaruhi cadangan.</span>
+</div>
+</div>
+</section>
+
+<!-- Right: Dashboard -->
+<section class="card">
+<div class="hd">
+<strong>Dashboard</strong>
+<div class="chips" id="dashChips"></div>
+</div>
+<div class="bd">
+<div class="kpis">
+<div class="kpi"><span>Jumlah Tabung</span><b id="kpiJars">0</b></div>
+<div class="kpi"><span>Terkumpul (RM)</span><b id="kpiSaved">0</b></div>
+<div class="kpi"><span>Sasaran Keseluruhan (RM)</span><b id="kpiTarget">0</b></div>
+<div class="kpi"><span>Purata Kemajuan</span><b id="kpiAvg">0%</b></div>
+</div>
+
+<hr class="sep">
+
+<div class="tools">
+<button class="btn good" id="autoRun">Auto Simpan Bulanan</button>
+<button class="btn" id="addDeposit">Tambah Simpanan</button>
+<button class="btn warn" id="useEmergency">Kecemasan Sah</button>
+<button class="btn" id="repayNow">Bayar Balik</button>
+<button class="btn ghost" id="viewLogs">Log Transaksi</button>
+</div>
+
+<hr class="sep">
+
+<div id="jarList" class="list"></div>
+<div id="emptyState" class="empty" style="display:none">Tiada tabung lagi. Cipta satu di panel kiri.</div>
+</div>
+</section>
+
+<!-- Logs -->
+<section class="card" id="logsCard" style="display:none">
+<div class="hd"><strong>Log Transaksi</strong><span class="help">Simpan / Kecemasan / Bayar Balik</span></div>
+<div class="bd">
+<div class="tools" style="margin-bottom:8px">
+<button class="btn" id="exportLogs">Eksport Log</button>
+<button class="btn ghost" id="clearLogs">Kosongkan Log</button>
+</div>
+<div class="tableWrap">
+<table id="logsTbl">
+<thead><tr><th>Masa</th><th>Tabung</th><th>Jenis</th><th>Catatan</th><th>RM</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+
+<footer>© 2025 Pelan Simpanan Aktif & Mampu Jaya · Single-file • Data disimpan dalam pelayar anda</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========= UTIL ========= */
+const $ = (q,p=document)=>p.querySelector(q);
+const $$ = (q,p=document)=>[...p.querySelectorAll(q)];
+const fmtRM = n => (Number(n)||0).toLocaleString('ms-MY',{style:'currency',currency:'MYR',maximumFractionDigits:0});
+const todayStr = () => new Date().toISOString().slice(0,10);
+const daysBetween = (a,b)=>Math.round((new Date(b)-new Date(a))/(1000*60*60*24));
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const uid=()=>crypto.getRandomValues(new Uint32Array(1))[0].toString(16);
+
+/* ========= STATE ========= */
+const KEY='savpro:v1:data';
+const LOG='savpro:v1:logs';
+let state = load(KEY,{level:'Bekerja',income:0,jars:[],theme:'light'});
+let logs = load(LOG,[]);
+
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{ return fallback }}
+
+/* ========= THEME ========= */
+const themeTgl = $('#themeTgl');
+function applyTheme(){
+document.documentElement.setAttribute('data-theme', state.theme==='dark'?'dark':'light');
+themeTgl.checked = state.theme==='dark';
+}
+themeTgl.addEventListener('change',()=>{
+state.theme = themeTgl.checked?'dark':'light';
+save(KEY,state); applyTheme();
+});
+applyTheme();
+
+/* ========= CONFIG PANEL ========= */
+const levelEl=$('#level'), incomeEl=$('#income'), goalNameEl=$('#goalName'), goalTargetEl=$('#goalTarget'),
+goalMonthsEl=$('#goalMonths'), startDateEl=$('#startDate'), autoMonthlyEl=$('#autoMonthly'),
+lockDaysEl=$('#lockDays'), lockPctEl=$('#lockPct'), autoRepayPctEl=$('#autoRepayPct'),
+calcHintEl=$('#calcHint');
+
+levelEl.value = state.level || 'Bekerja';
+incomeEl.value = state.income || '';
+
+startDateEl.value = todayStr();
+
+function suggestMonthly(){
+const target=Number(goalTargetEl.value||0);
+const months=Number(goalMonthsEl.value||0);
+let base = (target && months)? Math.ceil(target/months) : 0;
+
+// Influence by level + income guidelines
+const inc = Number(incomeEl.value||0);
+const lvl = levelEl.value;
+let guide = 0;
+if(inc>0){
+if(lvl==='Bekerja') guide = Math.round(inc*0.12);
+if(lvl==='Berkeluarga') guide = Math.round(inc*0.18);
+if(lvl==='Pesara') guide = Math.round(inc*0.07);
+if(lvl==='Pelajar') guide = 0;
+}
+let suggested = base || guide || 0;
+autoMonthlyEl.placeholder = suggested? suggested : 'auto-kira';
+calcHintEl.textContent = 'Bulanan ≈ Sasaran/Tempoh' + (guide? ` · Garis panduan ${lvl}: ~${fmtRM(guide)}`:'');
+}
+['input','change'].forEach(ev=>{
+[goalTargetEl,goalMonthsEl,incomeEl,levelEl].forEach(el=>el.addEventListener(ev,suggestMonthly));
+});
+$('#recalc').addEventListener('click',()=>{
+const target=Number(goalTargetEl.value||0);
+const months=Number(goalMonthsEl.value||0);
+if(target>0 && months>0){ autoMonthlyEl.value = Math.ceil(target/months) }
+else suggestMonthly();
+});
+$('#createJar').addEventListener('click',()=>{
+const name=goalNameEl.value.trim();
+const target=Number(goalTargetEl.value||0);
+const months=Number(goalMonthsEl.value||0);
+const start= startDateEl.value || todayStr();
+let monthly = Number(autoMonthlyEl.value||0);
+const lockDays = clamp(Number(lockDaysEl.value||0),0,365);
+const lockPct = clamp(Number(lockPctEl.value||0),0,100);
+const repayPct = clamp(Number(autoRepayPctEl.value||0),0,50);
+
+if(!name||!target||!months){ toast('Sila lengkapkan Nama, Sasaran & Tempoh.'); return }
+if(!monthly){ monthly = Math.ceil(target/months) }
+
+const jar = {
+id: uid(), name, target, months, start, monthly,
+lockDays, lockPct, repayPct,
+saved: 0, lastDeposit: null, debt: 0, streak: 0, // streak: bilangan bulan berturut-turut
+activity: [] // {ts, type:'deposit'|'emergency'|'repay', amount, note}
+};
+state.jars.push(jar);
+state.level = levelEl.value;
+state.income = Number(incomeEl.value||0);
+save(KEY,state);
+clearCreate();
+render();
+toast('Tabung dicipta.');
+});
+function clearCreate(){
+goalNameEl.value=''; goalTargetEl.value=''; goalMonthsEl.value='';
+autoMonthlyEl.value=''; autoMonthlyEl.placeholder='auto-kira';
+startDateEl.value=todayStr();
+}
+
+/* ========= TOAST ========= */
+function toast(msg){ const t=document.createElement('div'); t.className='t'; t.textContent=msg; $('#toast').appendChild(t); setTimeout(()=>t.remove(),3000) }
+
+/* ========= DASHBOARD ========= */
+const jarList=$('#jarList'), emptyState=$('#emptyState');
+const kpiJars=$('#kpiJars'), kpiSaved=$('#kpiSaved'), kpiTarget=$('#kpiTarget'), kpiAvg=$('#kpiAvg'), dashChips=$('#dashChips');
+
+function render(){
+// KPIs
+const totalJars = state.jars.length;
+const sumSaved = state.jars.reduce((a,b)=>a+(b.saved||0),0);
+const sumTarget = state.jars.reduce((a,b)=>a+(b.target||0),0);
+const avg = totalJars? Math.round(state.jars.reduce((a,b)=>a + pct(b),0)/totalJars):0;
+kpiJars.textContent = totalJars;
+kpiSaved.textContent = sumSaved.toLocaleString('ms-MY');
+kpiTarget.textContent = sumTarget.toLocaleString('ms-MY');
+kpiAvg.textContent = avg + '%';
+
+// Chips (status counts)
+dashChips.innerHTML='';
+const counts={ok:0,mid:0,bad:0,overdue:0};
+state.jars.forEach(j=>{
+const p=pct(j);
+if(p>=75) counts.ok++; else if(p>=40) counts.mid++; else counts.bad++;
+if(isOverdue(j)) counts.overdue++;
+});
+dashChips.append(...[
+chip(`${counts.ok} Baik`,'ok'),
+chip(`${counts.mid} Sederhana`,'mid'),
+chip(`${counts.bad} Lemah`,'bad'),
+chip(`${counts.overdue} Overdue`,'bad')
+]);
+
+// List
+jarList.innerHTML='';
+state.jars.forEach(j=>{
+jarList.appendChild(renderJar(j));
+});
+emptyState.style.display = state.jars.length? 'none':'block';
+
+// Logs (if visible)
+if($('#logsCard').style.display!=='none') renderLogs();
+}
+function chip(text,cls){ const s=document.createElement('span'); s.className=`badge dot ${cls}`; s.textContent=text; return s }
+
+function pct(j){ return clamp(Math.round((j.saved/j.target)*100),0,100) }
+function colorFor(p){ if(p>=75) return 'ok'; if(p>=40) return 'mid'; return 'bad' }
+
+function nextDue(j){
+// due each month on start date's day
+const start = new Date(j.start);
+const now = new Date();
+const due = new Date(now.getFullYear(), now.getMonth(), start.getDate());
+if(due < new Date(now.getFullYear(), now.getMonth(), now.getDate())) {
+due.setMonth(due.getMonth()+1);
+}
+return due.toISOString().slice(0,10);
+}
+function isOverdue(j){
+const due = nextDue(j);
+if(!j.lastDeposit) return new Date(due) < new Date();
+// overdue if last deposit before current due window
+const last = new Date(j.lastDeposit);
+const d = new Date(due);
+return last < new Date(d.getFullYear(), d.getMonth(), 1); // not deposited this month
+}
+
+function renderJar(j){
+const wrap=document.createElement('div'); wrap.className='jar';
+
+// Progress ring
+const p = pct(j);
+const r=28, c=2*Math.PI*r, dash=Math.round(c*(1-p/100));
+const col = (p>=75? getComputedStyle(document.documentElement).getPropertyValue('--ringok'):
+p>=40? getComputedStyle(document.documentElement).getPropertyValue('--ringmid'):
+getComputedStyle(document.documentElement).getPropertyValue('--ringbad'));
+const ring = document.createElement('div'); ring.className='progress'; ring.innerHTML=
+`<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+<circle cx="32" cy="32" r="${r}" stroke="var(--ring)" stroke-width="8" fill="none"/>
+<circle cx="32" cy="32" r="${r}" stroke="${col}" stroke-width="8" fill="none" stroke-linecap="round"
+stroke-dasharray="${c}" stroke-dashoffset="${dash}"/>
+</svg>
+<div class="pct">${p}%</div>`;
+
+// Meta
+const meta=document.createElement('div'); meta.className='meta';
+const due=nextDue(j);
+const overdue=isOverdue(j);
+const lockedAmt = Math.round(j.saved * (j.lockPct/100));
+meta.innerHTML=`
+<h4>${j.name}</h4>
+<small>${fmtRM(j.saved)} / ${fmtRM(j.target)} · Bulanan: ${fmtRM(j.monthly)} · Streak: ${j.streak} bulan</small><br>
+<div class="chips">
+<span class="badge dot ${colorFor(p)}">Tahap: ${p>=75?'Baik':p>=40?'Sederhana':'Lemah'}</span>
+<span class="badge dot ${overdue?'bad':'ok'}">${overdue?'Overdue':'On track'}</span>
+<span class="badge">Lock: ${j.lockDays}h · ${j.lockPct}% (${fmtRM(lockedAmt)})</span>
+${j.debt>0? `<span class="badge dot mid">Hutang Kecemasan: ${fmtRM(j.debt)}</span>`:''}
+<span class="badge">Due seterusnya: ${due}</span>
+</div>
+`;
+
+// Actions
+const act=document.createElement('div'); act.className='act';
+act.append(button('Simpan',()=>quickDeposit(j.id),'good'));
+act.append(button('Kecemasan',()=>quickEmergency(j.id),'warn'));
+act.append(button('Bayar Balik',()=>quickRepay(j.id)));
+act.append(button('Edit',()=>editJar(j.id),'ghost'));
+act.append(button('Padam',()=>delJar(j.id),'bad'));
+
+wrap.append(ring,meta,act);
+return wrap;
+}
+function button(txt,fn,cls=''){ const b=document.createElement('button'); b.className='btn '+cls; b.textContent=txt; b.addEventListener('click',fn); return b }
+
+/* ========= ACTIONS ========= */
+function findJar(id){ return state.jars.find(x=>x.id===id) }
+function updateJar(j){ const i=state.jars.findIndex(x=>x.id===j.id); if(i>-1){ state.jars[i]=j; save(KEY,state); } }
+
+function quickDeposit(id){
+const j=findJar(id);
+const amount = prompt(`Jumlah simpanan untuk "${j.name}"?`, j.monthly);
+const n=Number(amount||0); if(!n) return;
+j.saved = Math.min(j.target, (j.saved||0)+n);
+j.lastDeposit = todayStr();
+// streak: if deposit this month, ensure streak increments when new month tick
+ensureStreak(j);
+log('deposit', j.name, n, 'Manual deposit');
+updateJar(j); render(); toast('Simpanan ditambah.');
+}
+function ensureStreak(j){
+// Simple: increment streak if this is the first deposit in current month
+const now=new Date(); const ym=now.getFullYear()+'-'+(now.getMonth()+1);
+const had = j.activity.some(a=>a.type==='deposit' && (new Date(a.ts).getFullYear()+'-'+(new Date(a.ts).getMonth()+1)===ym));
+if(!had) j.streak = (j.streak||0)+1;
+}
+function quickEmergency(id){
+const j=findJar(id);
+const reason = prompt(`Sebab kecemasan untuk "${j.name}"? (cth: tayar pecah, rawatan)`);
+if(reason===null) return;
+const amount = prompt('Jumlah diperlukan (RM)?'); const n=Number(amount||0); if(!n) return;
+
+// ENFORCE LOCK: cannot use locked portion or within lock window after last deposit
+const locked = Math.round(j.saved*(j.lockPct/100));
+const free = j.saved - locked;
+const last = j.lastDeposit ? new Date(j.lastDeposit) : null;
+const lockedByTime = last ? (daysBetween(j.lastDeposit, todayStr()) < j.lockDays) : false;
+const maxUse = lockedByTime ? Math.max(0, free - j.monthly) : free; // keep at least one month if within lock window
+if(n>maxUse){ alert(`Ditolak: amaun melebihi had boleh guna. Had semasa: ${fmtRM(maxUse)}.`); return }
+
+j.saved -= n; j.debt = (j.debt||0)+n;
+log('emergency', j.name, n, reason||'Kecemasan');
+updateJar(j); render(); toast('Penggunaan kecemasan direkod & jadual bayar balik aktif.');
+}
+function quickRepay(id){
+const j=findJar(id);
+if(!(j.debt>0)){ toast('Tiada hutang kecemasan.'); return }
+const amount = prompt(`Bayar balik untuk "${j.name}" (baki: ${fmtRM(j.debt)})?`, Math.min(j.debt,j.monthly));
+const n=Number(amount||0); if(!n) return;
+j.debt = Math.max(0, j.debt - n);
+j.saved = Math.min(j.target, j.saved + n);
+j.lastDeposit = todayStr();
+ensureStreak(j);
+log('repay', j.name, n, 'Bayar balik manual');
+updateJar(j); render(); toast('Bayaran balik direkod.');
+}
+function editJar(id){
+const j=findJar(id);
+const name = prompt('Nama Tabung', j.name); if(!name) return;
+const target = Number(prompt('Sasaran (RM)', j.target)||j.target);
+const months = Number(prompt('Tempoh (bulan)', j.months)||j.months);
+const monthly = Number(prompt('Bulanan (RM)', j.monthly)||j.monthly);
+const lockDays = Number(prompt('Auto-Lock (hari)', j.lockDays)||j.lockDays);
+const lockPct = clamp(Number(prompt('% Terkunci', j.lockPct)||j.lockPct),0,100);
+const repayPct = clamp(Number(prompt('Auto Bayar Balik %', j.repayPct)||j.repayPct),0,50);
+Object.assign(j,{name,target,months,monthly,lockDays,lockPct,repayPct});
+updateJar(j); render(); toast('Tabung dikemas kini.');
+}
+function delJar(id){
+if(!confirm('Padam tabung ini? Data tidak boleh dipulihkan.')) return;
+state.jars = state.jars.filter(x=>x.id!==id);
+save(KEY,state); render(); toast('Tabung dipadam.');
+}
+
+/* ========= AUTO MONTHLY & AUTO REPAY ========= */
+$('#autoRun').addEventListener('click', ()=>{
+if(!state.jars.length){ toast('Tiada tabung.'); return }
+let count=0;
+state.jars.forEach(j=>{
+// Deposit bulanan
+const before = j.saved;
+j.saved = Math.min(j.target, j.saved + j.monthly);
+if(j.saved!==before){
+j.lastDeposit = todayStr();
+ensureStreak(j);
+log('deposit', j.name, j.monthly, 'Auto bulanan');
+count++;
+}
+// Auto repay jika ada hutang
+if(j.debt>0 && j.repayPct>0){
+const extra = Math.round(j.monthly * (j.repayPct/100));
+const pay = Math.min(extra, j.debt);
+if(pay>0){
+j.debt -= pay;
+j.saved = Math.min(j.target, j.saved + pay);
+log('repay', j.name, pay, 'Auto repay');
+}
+}
+updateJar(j);
+});
+render();
+toast(count? `Auto simpanan diproses untuk ${count} tabung.`:'Tiada simpanan baharu (mungkin capai sasaran).');
+});
+
+/* ========= BULK TOOLS ========= */
+$('#addDeposit').addEventListener('click',()=>{
+if(!state.jars.length){ toast('Tiada tabung.'); return }
+const amt = Number(prompt('Tambah simpanan (RM) kepada semua tabung? (akan pecah ikut nisbah sasaran)', 0)||0);
+if(!amt) return;
+const sumTarget = state.jars.reduce((a,b)=>a+b.target,0);
+state.jars.forEach(j=>{
+const share = Math.round(amt*(j.target/sumTarget));
+j.saved = Math.min(j.target, j.saved + share);
+j.lastDeposit=todayStr();
+ensureStreak(j);
+log('deposit', j.name, share, 'Bulk deposit');
+updateJar(j);
+});
+render(); toast('Simpanan pukal ditambah.');
+});
+$('#useEmergency').addEventListener('click',()=>{
+if(!state.jars.length){ toast('Tiada tabung.'); return }
+const id = prompt('ID Tabung untuk kecemasan?\n' + state.jars.map(x=>`${x.name} = ${x.id}`).join('\n'));
+if(!id) return; quickEmergency(id.trim());
+});
+$('#repayNow').addEventListener('click',()=>{
+if(!state.jars.length){ toast('Tiada tabung.'); return }
+const owing = state.jars.filter(x=>x.debt>0);
+if(!owing.length){ toast('Tiada hutang kecemasan.'); return }
+const id = prompt('Bayar balik untuk tabung ID?\n' + owing.map(x=>`${x.name} (${fmtRM(x.debt)}) = ${x.id}`).join('\n'));
+if(!id) return; quickRepay(id.trim());
+});
+
+/* ========= LOGS ========= */
+function log(type, jarName, amount, note){
+logs.unshift({ts:new Date().toISOString(), type, jarName, amount, note});
+save(LOG,logs);
+}
+function renderLogs(){
+const tb=$('#logsTbl tbody'); tb.innerHTML='';
+if(!logs.length){
+const tr=document.createElement('tr'); tr.innerHTML=`<td colspan="5" class="help">Tiada log.</td>`; tb.appendChild(tr); return;
+}
+logs.forEach(l=>{
+const tr=document.createElement('tr');
+tr.innerHTML=`<td>${new Date(l.ts).toLocaleString('ms-MY')}</td>
+<td>${l.jarName}</td>
+<td>${l.type}</td>
+<td>${l.note||''}</td>
+<td>${fmtRM(l.amount)}</td>`;
+tb.appendChild(tr);
+});
+}
+$('#viewLogs').addEventListener('click', ()=>{
+const c=$('#logsCard');
+c.style.display = c.style.display==='none' ? 'block':'none';
+if(c.style.display!=='none') renderLogs();
+});
+$('#exportLogs').addEventListener('click',()=>downloadJSON('logs.json', logs));
+$('#clearLogs').addEventListener('click',()=>{ if(confirm('Kosongkan semua log?')){ logs=[]; save(LOG,logs); renderLogs(); toast('Log dikosongkan.')} });
+
+/* ========= EXPORT / IMPORT / RESET ========= */
+$('#exportBtn').addEventListener('click',()=>{
+downloadJSON('simpanan-data.json', state);
+});
+$('#importFile').addEventListener('change', async (e)=>{
+const file=e.target.files[0]; if(!file) return;
+const txt = await file.text();
+try{
+const data = JSON.parse(txt);
+if(!data.jars){ alert('Fail tidak sah.'); return }
+state = data; save(KEY,state); render(); toast('Data diimport.');
+}catch(err){ alert('Ralat import: '+err.message) }
+e.target.value='';
+});
+$('#resetBtn').addEventListener('click',()=>{
+if(!confirm('Padam semua data & log?')) return;
+localStorage.removeItem(KEY); localStorage.removeItem(LOG);
+state = load(KEY,{level:'Bekerja',income:0,jars:[],theme:state.theme});
+logs = []; render(); toast('Semua data dipadam.');
+});
+function downloadJSON(filename, data){
+const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a'); a.href=url; a.download=filename; a.click();
+setTimeout(()=>URL.revokeObjectURL(url),500);
+}
+
+/* ========= INIT ========= */
+function init(){
+// Populate some demo chips
+dashChips.innerHTML='';
+dashChips.append(chip('Disiplin automatik: Auto-Lock & % terkunci','ok'));
+dashChips.append(chip('Kecemasan perlu sebab + had guna','mid'));
+dashChips.append(chip('Bayar balik auto ikut %','ok'));
+render();
+}
+init();
+
+/* ========= ACCESSIBILITY SHORTCUTS ========= */
+// Enter to quick calc in numeric fields
+[goalTargetEl,goalMonthsEl].forEach(el=>el.addEventListener('keydown',e=>{
+if(e.key==='Enter'){ e.preventDefault(); $('#recalc').click(); }
+}));
+</script>
+</body>
+</html>
